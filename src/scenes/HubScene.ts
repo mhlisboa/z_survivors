@@ -44,13 +44,13 @@ export class HubScene extends Phaser.Scene {
   private stageTab: 'CAMPAIGN' | 'INFINITE' = 'CAMPAIGN';
   private stageTitleText!: Phaser.GameObjects.Text;
   private campaignPanel!: Phaser.GameObjects.Container;
-  private infinitePanel!: Phaser.GameObjects.Container;
+  private infinitePanel?: Phaser.GameObjects.Container;
   private infiniteNodeBg!: Phaser.GameObjects.Graphics;
   private infiniteStatusText!: Phaser.GameObjects.Text;
   private infiniteRecordsText!: Phaser.GameObjects.Text;
   private infiniteHover = false;
-  private stageTabCampaign!: StageTabButton;
-  private stageTabInfinite!: StageTabButton;
+  private stageTabCampaign?: StageTabButton;
+  private stageTabInfinite?: StageTabButton;
   private isPurchasingUpgrade = false;
   private lastPurchaseTimestampMs = 0;
 
@@ -59,6 +59,13 @@ export class HubScene extends Phaser.Scene {
   }
 
   public create(): void {
+    this.currentView = 'MAIN';
+    this.stageTab = 'CAMPAIGN';
+    this.infiniteHover = false;
+    this.isPurchasingUpgrade = false;
+    this.infinitePanel = undefined;
+    this.stageTabCampaign = undefined;
+    this.stageTabInfinite = undefined;
     this.savedRecords = defaultStorageService.loadRecords();
 
     // Garante que o canvas 3D subjacente fique invisível/limpo durante os menus do Hub
@@ -143,11 +150,12 @@ export class HubScene extends Phaser.Scene {
     updateContainersPosition();
 
     // Tecla ESC para retornar rapidamente ao menu principal de qualquer submenu
-    this.input.keyboard?.on('keydown-ESC', () => {
+    const onEscDown = (): void => {
       if (this.currentView !== 'MAIN') {
         this.switchView('MAIN');
       }
-    });
+    };
+    this.input.keyboard?.on('keydown-ESC', onEscDown);
 
     const onResize = (): void => {
       drawBg();
@@ -164,8 +172,12 @@ export class HubScene extends Phaser.Scene {
     });
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.input.keyboard?.off('keydown-ESC', onEscDown);
       this.scale.off('resize', onResize);
       this.events.off('wake');
+      this.infinitePanel = undefined;
+      this.stageTabCampaign = undefined;
+      this.stageTabInfinite = undefined;
       if (threeCanvas) {
         threeCanvas.style.display = 'block';
       }
@@ -483,9 +495,6 @@ export class HubScene extends Phaser.Scene {
       hitZone12,
     ]);
 
-    // Painel do MODO INFINITO
-    this.buildInfinitePanel();
-
     // Botões de alternância CAMPANHA / INFINITO no topo da tela
     this.stageTabCampaign = this.createStageTabButton(cx - 112, 42, 'CAMPANHA', () => {
       this.setStageTab('CAMPAIGN');
@@ -494,13 +503,16 @@ export class HubScene extends Phaser.Scene {
       this.setStageTab('INFINITE');
     });
 
+    // Painel do MODO INFINITO (criado após os botões de aba para evitar referências antigas)
+    this.buildInfinitePanel();
+
     this.stagesContainer = this.add.container(0, 0, [
       btnTopBack,
       this.stageTabCampaign.container,
       this.stageTabInfinite.container,
       title,
       this.campaignPanel,
-      this.infinitePanel,
+      ...(this.infinitePanel ? [this.infinitePanel] : []),
       btnBack,
     ]);
     this.setStageTab('CAMPAIGN');
@@ -656,7 +668,7 @@ export class HubScene extends Phaser.Scene {
   private setStageTab(tab: 'CAMPAIGN' | 'INFINITE'): void {
     this.stageTab = tab;
     this.campaignPanel.setVisible(tab === 'CAMPAIGN');
-    this.infinitePanel.setVisible(tab === 'INFINITE');
+    this.infinitePanel?.setVisible(tab === 'INFINITE');
     this.stageTitleText.setText(
       tab === 'CAMPAIGN' ? 'SELEÇÃO DE FASES • MUNDO 1' : 'MODO INFINITO • MUNDO 1',
     );

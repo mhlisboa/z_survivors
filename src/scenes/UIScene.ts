@@ -105,6 +105,9 @@ export class UIScene extends Phaser.Scene {
   public create(): void {
     this.weaponSlotVisuals.length = 0;
     this.passiveSlotVisuals.length = 0;
+    this.hoveredInventorySlot = null;
+    this.lastInfiniteMeter = undefined;
+    this.lastBossHud = undefined;
 
     // 1. Barra de XP minimalista no topo da tela (largura total da janela)
     this.topXpBar = this.add.graphics();
@@ -247,12 +250,13 @@ export class UIScene extends Phaser.Scene {
       EventBus.emit('match:request-restart', undefined);
     });
 
-    this.events.on('gameover:return-hub', () => {
+    const onReturnHub = (): void => {
       this.levelUpModal.hide();
       this.pauseModal.hide();
       this.gameOverModal.hide();
       EventBus.emit('match:return-to-hub', undefined);
-    });
+    };
+    this.events.on('gameover:return-hub', onReturnHub);
 
     this.pauseModal = new PauseModal(this, () => {
       EventBus.emit('pause:request-resume', undefined);
@@ -362,6 +366,7 @@ export class UIScene extends Phaser.Scene {
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off('resize', onResize);
+      this.events.off('gameover:return-hub', onReturnHub);
       EventBus.off('player:telemetry', onTelemetry);
       EventBus.off('infinite:difficulty', onInfiniteDifficulty);
       EventBus.off('inventory:toggle-hud', onInventoryToggle);
