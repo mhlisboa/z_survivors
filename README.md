@@ -3,6 +3,23 @@
 **Z Survivors** é um jogo de ação e sobrevivência *roguelite* / *bullet heaven* em estilo **HD-2D** (cenário 3D com **Three.js** combinado à renderização 2D e UI em **Phaser 3**), projetado para rodar diretamente no navegador.
 
 > **Status:** `v0.1.0` — protótipo jogável em desenvolvimento ativo.
+> **Jogue agora no navegador:** https://mhlisboa.github.io/z_survivors/
+
+---
+
+## Capturas de Tela
+
+![Combate HD-2D em Z Survivors](./docs/screenshots/gameplay.png)
+
+| Hub / Menu Principal | Modal de Level Up |
+| :---: | :---: |
+| ![Hub de Z Survivors](./docs/screenshots/hub.png) | ![Modal de Level Up](./docs/screenshots/levelup.png) |
+| *Menu principal com acesso à Campanha, Modo Infinito, Upgrades e Coleção* | *Escolha de melhorias com opções de Re-rolar, Pular e Banir* |
+
+| Laboratório de DNA (Meta-progressão) |
+| :---: |
+| ![Laboratório de DNA](./docs/screenshots/dna-lab.png) |
+| *18 atributos permanentes desbloqueáveis e evoluíveis com DNA salvo localmente* |
 
 ---
 
@@ -92,3 +109,4 @@ A documentação técnica e os relatórios de desenvolvimento ficam organizados 
 - [PROJECT_STATUS.md](./docs/PROJECT_STATUS.md) — status consolidado das entregas.
 - [`docs/reports/`](./docs/reports) — relatórios de auditoria, balanceamento, QA e entregas por etapa.
 - [`docs/references/`](./docs/references) — imagens de referência visual (fora do bundle de produção).
+- [`docs/screenshots/`](./docs/screenshots) — capturas de tela exibidas no README.
